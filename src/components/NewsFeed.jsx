@@ -4,11 +4,13 @@ import PostCard from "./PostCard";
 function NewsFeed({
   posts,
   totalPosts,
+  currentUser,
   onLike,
   onAddComment,
   onToggleSave,
   onShare,
   onDeletePost,
+  onViewProfile,
   onResetFilters
 }) {
   console.log("Render NewsFeed");
@@ -36,11 +38,13 @@ function NewsFeed({
           <PostCard
             key={post.id}
             post={post}
+            currentUser={currentUser}
             onLike={onLike}
             onAddComment={onAddComment}
             onToggleSave={onToggleSave}
             onShare={onShare}
             onDeletePost={onDeletePost}
+            onViewProfile={onViewProfile}
           />
         ))
       )}

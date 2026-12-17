@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { POST_TAGS } from "../data/posts";
+import { getInitials } from "../utils/avatar";
 import { formatLiveClock } from "../utils/dateTime";
 
 function SidebarLeft({
+  currentUser,
   activeTab,
   onTabChange,
+  onOpenOwnProfile,
   selectedTag,
   onSelectTag,
   postsCount,
@@ -23,11 +26,24 @@ function SidebarLeft({
   return (
     <aside className="sidebar-left" aria-label="Menu cá nhân và bộ lọc">
       <div className="card profile-card">
-        <div className="profile-cover" aria-hidden="true"></div>
+        <div
+          className="profile-cover"
+          style={{ background: currentUser.coverTheme }}
+          aria-hidden="true"
+        ></div>
         <div className="profile-info">
-          <div className="avatar avatar-lg profile-avatar" aria-hidden="true">B</div>
-          <h3>Bạn (Sinh viên)</h3>
-          <p className="profile-handle">@ban.dev • Lớp Ứng dụng Web</p>
+          <button
+            type="button"
+            className="profile-card-trigger"
+            onClick={onOpenOwnProfile}
+            title="Mở trang cá nhân"
+          >
+            <div className="avatar avatar-lg profile-avatar" aria-hidden="true">
+              {getInitials(currentUser.displayName)}
+            </div>
+            <h3>{currentUser.displayName}</h3>
+          </button>
+          <p className="profile-handle">{currentUser.handle} • {currentUser.school}</p>
           <p className="live-clock" aria-label="Ngày giờ hiện tại">
             🕒 {clockText}
           </p>
@@ -57,6 +73,13 @@ function SidebarLeft({
         >
           <span>📰 Bảng tin chung</span>
           <span className="menu-count">{postsCount}</span>
+        </button>
+        <button
+          type="button"
+          className={`menu-item ${activeTab === "profile" ? "is-active" : ""}`}
+          onClick={onOpenOwnProfile}
+        >
+          <span>👤 Trang cá nhân</span>
         </button>
         <button
           type="button"

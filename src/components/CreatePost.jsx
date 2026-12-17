@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
 import { POST_TAGS } from "../data/posts";
+import { getInitials } from "../utils/avatar";
 import { readImageFile } from "../utils/media";
 
-function CreatePost({ onCreatePost }) {
+function CreatePost({ currentUser, onCreatePost }) {
   const [content, setContent] = useState("");
   const [tag, setTag] = useState("Thảo luận");
   const [imageData, setImageData] = useState("");
@@ -40,7 +41,7 @@ function CreatePost({ onCreatePost }) {
       <form onSubmit={handleSubmit}>
         <div className="create-post-top">
           <div className="avatar" style={{ backgroundColor: "#2563eb" }} aria-hidden="true">
-            B
+            {currentUser ? getInitials(currentUser.displayName) : "B"}
           </div>
           <textarea
             className="create-post-input"

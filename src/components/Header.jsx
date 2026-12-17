@@ -1,8 +1,12 @@
+import { getInitials } from "../utils/avatar";
+
 function Header({
+  currentUser,
   searchQuery,
   onSearchChange,
   activeTab,
   onTabChange,
+  onOpenOwnProfile,
   unreadNotifs,
   notifications,
   isNotifOpen,
@@ -121,6 +125,18 @@ function Header({
             {totalUnreadChat > 0 && (
               <span className="badge-count">{totalUnreadChat}</span>
             )}
+          </button>
+
+          <button
+            type="button"
+            className={`nav-icon-btn nav-profile-btn ${activeTab === "profile" ? "is-active" : ""}`}
+            onClick={onOpenOwnProfile}
+            title="Trang cá nhân"
+          >
+            <span className="nav-avatar" aria-hidden="true">
+              {getInitials(currentUser.displayName)}
+            </span>
+            <span className="nav-label">Trang cá nhân</span>
           </button>
         </nav>
       </div>

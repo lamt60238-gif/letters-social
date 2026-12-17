@@ -4,17 +4,23 @@ import { readImageFile } from "../utils/media";
 
 function PostCard({
   post,
+  currentUser,
   onLike,
   onAddComment,
   onToggleSave,
   onShare,
-  onDeletePost
+  onDeletePost,
+  onViewProfile
 }) {
   console.log("Render PostCard:", post.id);
   const [commentText, setCommentText] = useState("");
   const [commentImage, setCommentImage] = useState("");
   const inputRef = useRef(null);
   const fileInputRef = useRef(null);
+
+  const displayAuthor = post.isOwn && currentUser ? currentUser.displayName : post.author;
+  const displayHandle = post.isOwn && currentUser ? currentUser.handle : post.handle;
+  const profileTarget = post.isOwn ? "me" : post.author;
 
   function handleCommentImageChange(e) {
     readImageFile(e.target.files?.[0], setCommentImage);
@@ -40,17 +46,30 @@ function PostCard({
     <article className="post-card">
       <div className="post-header">
         <div className="post-author">
-          <div
-            className="avatar"
-            style={{ backgroundColor: getAvatarColor(post.author) }}
-            aria-hidden="true"
+          <button
+            type="button"
+            className="avatar-btn"
+            onClick={() => onViewProfile?.(profileTarget)}
+            title={`Xem trang cá nhân của ${displayAuthor}`}
           >
-            {getInitials(post.author)}
-          </div>
+            <div
+              className="avatar"
+              style={{ backgroundColor: post.isOwn ? "#1d4ed8" : getAvatarColor(displayAuthor) }}
+              aria-hidden="true"
+            >
+              {getInitials(displayAuthor)}
+            </div>
+          </button>
           <div>
             <div className="author-row">
-              <strong>{post.author}</strong>
-              {post.handle && <span className="author-handle">{post.handle}</span>}
+              <button
+                type="button"
+                className="author-name-btn"
+                onClick={() => onViewProfile?.(profileTarget)}
+              >
+                {displayAuthor}
+              </button>
+              {displayHandle && <span className="author-handle">{displayHandle}</span>}
             </div>
             <div className="post-meta">
               <span>{post.time}</span>
@@ -71,7 +90,7 @@ function PostCard({
           >
             {post.saved ? "🔖" : "📑"}
           </button>
-          {post.author === "Bạn" && (
+          {(post.isOwn || post.author === "Bạn") && (
             <button
               type="button"
               className="delete-post-btn"
@@ -136,31 +155,34 @@ function PostCard({
       <div className="comments-section">
         {post.comments.length > 0 && (
           <ul className="comment-list">
-            {post.comments.map(comment => (
-              <li key={comment.id} className="comment-item">
-                <div
-                  className="avatar avatar-sm"
-                  style={{ backgroundColor: getAvatarColor(comment.author) }}
-                  aria-hidden="true"
-                >
-                  {getInitials(comment.author)}
-                </div>
-                <div className="comment-body">
-                  <div className="comment-bubble">
-                    <span className="comment-author">{comment.author}</span>
-                    {comment.text && <p className="comment-text">{comment.text}</p>}
-                    {comment.image && (
-                      <img
-                        src={comment.image}
-                        alt={`Ảnh bình luận từ ${comment.author}`}
-                        className="comment-image"
-                      />
-                    )}
+            {post.comments.map(comment => {
+              const commentAuthor = comment.isOwn && currentUser ? currentUser.displayName : comment.author;
+              return (
+                <li key={comment.id} className="comment-item">
+                  <div
+                    className="avatar avatar-sm"
+                    style={{ backgroundColor: comment.isOwn ? "#1d4ed8" : getAvatarColor(commentAuthor) }}
+                    aria-hidden="true"
+                  >
+                    {getInitials(commentAuthor)}
                   </div>
-                  <span className="comment-time">{comment.time}</span>
-                </div>
-              </li>
-            ))}
+                  <div className="comment-body">
+                    <div className="comment-bubble">
+                      <span className="comment-author">{commentAuthor}</span>
+                      {comment.text && <p className="comment-text">{comment.text}</p>}
+                      {comment.image && (
+                        <img
+                          src={comment.image}
+                          alt={`Ảnh bình luận từ ${commentAuthor}`}
+                          className="comment-image"
+                        />
+                      )}
+                    </div>
+                    <span className="comment-time">{comment.time}</span>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
 
@@ -184,7 +206,7 @@ function PostCard({
             style={{ backgroundColor: "#2563eb" }}
             aria-hidden="true"
           >
-            B
+            {currentUser ? getInitials(currentUser.displayName) : "B"}
           </div>
           <input
             ref={inputRef}

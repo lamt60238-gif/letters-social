@@ -3,10 +3,12 @@ import Header from "./components/Header";
 import SidebarLeft from "./components/SidebarLeft";
 import CreatePost from "./components/CreatePost";
 import NewsFeed from "./components/NewsFeed";
+import ProfilePage from "./components/ProfilePage";
 import SidebarRight from "./components/SidebarRight";
 import ChatWidget from "./components/ChatWidget";
 import Footer from "./components/Footer";
 import { initialPosts } from "./data/posts";
+import { DEFAULT_CURRENT_USER } from "./data/profiles";
 import {
   CONTACTS,
   INITIAL_MESSAGES,
@@ -17,6 +19,9 @@ import {
 import { formatDateTime } from "./utils/dateTime";
 
 function App() {
+  const [currentUser, setCurrentUser] = useState(DEFAULT_CURRENT_USER);
+  const [viewedProfileKey, setViewedProfileKey] = useState("me");
+
   const [posts, setPosts] = useState(initialPosts);
   const [showFeed, setShowFeed] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -62,6 +67,16 @@ function App() {
     ]);
   }
 
+  function handleViewProfile(profileKey = "me") {
+    setViewedProfileKey(profileKey);
+    setActiveTab("profile");
+  }
+
+  function handleUpdateProfile(updatedUser) {
+    setCurrentUser(updatedUser);
+    showToast("Đã cập nhật thông tin trang cá nhân!");
+  }
+
   function handleLike(id) {
     setPosts(prev => prev.map(post => {
       if (post.id !== id) return post;
@@ -77,7 +92,8 @@ function App() {
   function handleAddComment(postId, { text, image }) {
     const newComment = {
       id: Date.now(),
-      author: "Bạn",
+      isOwn: true,
+      author: currentUser.displayName,
       time: formatDateTime(),
       text,
       image
@@ -93,8 +109,9 @@ function App() {
   function handleCreatePost({ content, tag, image }) {
     const newPost = {
       id: Date.now(),
-      author: "Bạn",
-      handle: "@ban.dev",
+      isOwn: true,
+      author: currentUser.displayName,
+      handle: currentUser.handle,
       time: formatDateTime(),
       tag,
       content,
@@ -106,7 +123,9 @@ function App() {
       comments: []
     };
     setPosts(prev => [newPost, ...prev]);
-    setActiveTab("feed");
+    if (activeTab !== "profile") {
+      setActiveTab("feed");
+    }
     setSelectedTag("Tất cả");
     setShowFeed(true);
     pushNotification(`Bạn vừa đăng bài viết mới trong chủ đề #${tag}.`);
@@ -181,9 +200,10 @@ function App() {
       if (activeTab === "popular" && post.likes < 10) return false;
       if (selectedTag !== "Tất cả" && post.tag !== selectedTag) return false;
       if (!normalizedQuery) return true;
+      const authorText = (post.isOwn ? currentUser.displayName : post.author).toLowerCase();
       return (
         post.content.toLowerCase().includes(normalizedQuery) ||
-        post.author.toLowerCase().includes(normalizedQuery) ||
+        authorText.includes(normalizedQuery) ||
         (post.tag && post.tag.toLowerCase().includes(normalizedQuery))
       );
     })
@@ -200,10 +220,17 @@ function App() {
   return (
     <div className="app-shell">
       <Header
+        currentUser={currentUser}
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(value) => {
+          setSearchQuery(value);
+          if (activeTab === "profile" && value.trim()) {
+            setActiveTab("feed");
+          }
+        }}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        onOpenOwnProfile={() => handleViewProfile("me")}
         unreadNotifs={unreadNotifs}
         notifications={notifications}
         isNotifOpen={isNotifOpen}
@@ -225,78 +252,110 @@ function App() {
 
       <div className="layout">
         <SidebarLeft
+          currentUser={currentUser}
           activeTab={activeTab}
           onTabChange={setActiveTab}
+          onOpenOwnProfile={() => handleViewProfile("me")}
           selectedTag={selectedTag}
-          onSelectTag={setSelectedTag}
+          onSelectTag={(tag) => {
+            setSelectedTag(tag);
+            if (activeTab === "profile") setActiveTab("feed");
+          }}
           postsCount={posts.length}
           savedCount={savedCount}
           totalLikes={totalLikes}
         />
 
         <main className="main-feed">
-          <section className="card stories-strip" aria-label="Bạn bè đang hoạt động">
-            <div className="stories-label">Hoạt động gần đây</div>
-            <div className="stories-row">
-              {CONTACTS.map(contact => (
-                <button
-                  key={contact.id}
-                  type="button"
-                  className="story-chip"
-                  onClick={() => handleSelectContact(contact.id)}
-                  title={`Nhắn tin với ${contact.name}`}
-                >
-                  <span className={`story-dot ${contact.online ? "is-online" : ""}`}></span>
-                  <span>{contact.name}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <CreatePost onCreatePost={handleCreatePost} />
-
-          <div className="toolbar">
-            <div className="toolbar-left">
-              <select
-                className="sort-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                aria-label="Sắp xếp bài viết"
-              >
-                <option value="newest">Mới nhất</option>
-                <option value="likes">Nhiều lượt thích nhất</option>
-              </select>
-              {(selectedTag !== "Tất cả" || searchQuery || activeTab !== "feed") && (
-                <button type="button" className="reset-filter-btn" onClick={handleResetFilters}>
-                  Xóa lọc ✕
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              className="toggle-feed-btn"
-              onClick={() => setShowFeed(prev => !prev)}
-            >
-              {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
-            </button>
-          </div>
-
-          {showFeed ? (
-            <NewsFeed
-              posts={filteredPosts}
-              totalPosts={posts.length}
+          {activeTab === "profile" ? (
+            <ProfilePage
+              key={viewedProfileKey}
+              currentUser={currentUser}
+              viewedProfileKey={viewedProfileKey}
+              posts={posts}
+              contacts={CONTACTS}
+              onUpdateProfile={handleUpdateProfile}
+              onCreatePost={handleCreatePost}
               onLike={handleLike}
               onAddComment={handleAddComment}
               onToggleSave={handleToggleSave}
               onShare={handleShare}
               onDeletePost={handleDeletePost}
-              onResetFilters={handleResetFilters}
+              onViewProfile={handleViewProfile}
+              onOpenChat={handleSelectContact}
+              onBackToFeed={() => setActiveTab("feed")}
             />
           ) : (
-            <div className="card empty-feed">
-              <p>Bảng tin đang được ẩn. Nhấn <strong>Hiện bảng tin</strong> để xem lại các bài viết.</p>
-            </div>
+            <>
+              <section className="card stories-strip" aria-label="Bạn bè đang hoạt động">
+                <div className="stories-label">Hoạt động gần đây</div>
+                <div className="stories-row">
+                  {CONTACTS.map(contact => (
+                    <button
+                      key={contact.id}
+                      type="button"
+                      className="story-chip"
+                      onClick={() => handleSelectContact(contact.id)}
+                      title={`Nhắn tin với ${contact.name}`}
+                    >
+                      <span className={`story-dot ${contact.online ? "is-online" : ""}`}></span>
+                      <span>{contact.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <CreatePost
+                currentUser={currentUser}
+                onCreatePost={handleCreatePost}
+              />
+
+              <div className="toolbar">
+                <div className="toolbar-left">
+                  <select
+                    className="sort-select"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    aria-label="Sắp xếp bài viết"
+                  >
+                    <option value="newest">Mới nhất</option>
+                    <option value="likes">Nhiều lượt thích nhất</option>
+                  </select>
+                  {(selectedTag !== "Tất cả" || searchQuery || activeTab !== "feed") && (
+                    <button type="button" className="reset-filter-btn" onClick={handleResetFilters}>
+                      Xóa lọc ✕
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className="toggle-feed-btn"
+                  onClick={() => setShowFeed(prev => !prev)}
+                >
+                  {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
+                </button>
+              </div>
+
+              {showFeed ? (
+                <NewsFeed
+                  posts={filteredPosts}
+                  totalPosts={posts.length}
+                  currentUser={currentUser}
+                  onLike={handleLike}
+                  onAddComment={handleAddComment}
+                  onToggleSave={handleToggleSave}
+                  onShare={handleShare}
+                  onDeletePost={handleDeletePost}
+                  onViewProfile={handleViewProfile}
+                  onResetFilters={handleResetFilters}
+                />
+              ) : (
+                <div className="card empty-feed">
+                  <p>Bảng tin đang được ẩn. Nhấn <strong>Hiện bảng tin</strong> để xem lại các bài viết.</p>
+                </div>
+              )}
+            </>
           )}
 
           <Footer />
