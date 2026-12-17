@@ -4,7 +4,7 @@ import { readImageFile } from "../utils/media";
 
 function CreatePost({ currentUser, onCreatePost }) {
   const [content, setContent] = useState("");
-  const [tag, setTag] = useState("Thảo luận");
+  const [tag, setTag] = useState("Giáng sinh");
   const [imageData, setImageData] = useState("");
   const fileInputRef = useRef(null);
 
@@ -31,7 +31,7 @@ function CreatePost({ currentUser, onCreatePost }) {
     });
 
     setContent("");
-    setTag("Thảo luận");
+    setTag("Giáng sinh");
     handleRemoveImage();
   }
 
@@ -47,7 +47,7 @@ function CreatePost({ currentUser, onCreatePost }) {
           <textarea
             className="create-post-input"
             rows={2}
-            placeholder="Bạn đang nghĩ gì thế? Chia sẻ kiến thức hoặc câu hỏi với lớp..."
+            placeholder="Bạn đang nghĩ gì thế? Gửi lời chúc Giáng sinh hoặc chia sẻ cùng lớp 🎄..."
             value={content}
             onChange={(e) => setContent(e.target.value)}
             aria-label="Nội dung bài viết mới"

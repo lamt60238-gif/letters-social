@@ -6,6 +6,7 @@ import NewsFeed from "./components/NewsFeed";
 import ProfilePage from "./components/ProfilePage";
 import SidebarRight from "./components/SidebarRight";
 import ChatWidget from "./components/ChatWidget";
+import Snowfall from "./components/Snowfall";
 import Footer from "./components/Footer";
 import { initialPosts } from "./data/posts";
 import { DEFAULT_CURRENT_USER } from "./data/profiles";
@@ -21,6 +22,7 @@ import { formatDateTime } from "./utils/dateTime";
 function App() {
   const [currentUser, setCurrentUser] = useState(DEFAULT_CURRENT_USER);
   const [viewedProfileKey, setViewedProfileKey] = useState("me");
+  const [snowEnabled, setSnowEnabled] = useState(true);
 
   const [posts, setPosts] = useState(initialPosts);
   const [showFeed, setShowFeed] = useState(true);
@@ -44,7 +46,7 @@ function App() {
   console.log("Render App");
 
   useEffect(() => {
-    document.title = `Letters Social - ${posts.length} bài viết`;
+    document.title = `🎄 Letters Social - ${posts.length} bài viết`;
   }, [posts.length]);
 
   useEffect(() => {
@@ -218,7 +220,8 @@ function App() {
   const totalUnreadChat = Object.values(unreadByContact).reduce((sum, n) => sum + n, 0);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell christmas-theme">
+      <Snowfall enabled={snowEnabled} />
       <Header
         currentUser={currentUser}
         searchQuery={searchQuery}
@@ -231,6 +234,8 @@ function App() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         onOpenOwnProfile={() => handleViewProfile("me")}
+        snowEnabled={snowEnabled}
+        onToggleSnow={() => setSnowEnabled(prev => !prev)}
         unreadNotifs={unreadNotifs}
         notifications={notifications}
         isNotifOpen={isNotifOpen}

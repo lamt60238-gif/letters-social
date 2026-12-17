@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#2563eb" />
-      <stop offset="100%" stop-color="#06b6d4" />
+    <linearGradient id="xmasBg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#0ea5e9" />
     </linearGradient>
   </defs>
-  <rect width="120" height="120" rx="60" fill="url(#bg)" />
-  <circle cx="60" cy="45" r="20" fill="#ffffff" fill-opacity="0.95" />
-  <path d="M24 104c4-20 19-31 36-31s32 11 36 31" fill="#ffffff" fill-opacity="0.95" />
+  <rect width="120" height="120" rx="60" fill="url(#xmasBg)" />
+  <circle cx="60" cy="54" r="19" fill="#ffffff" fill-opacity="0.96" />
+  <path d="M25 106c4-18 18-29 35-29s31 11 35 29" fill="#ffffff" fill-opacity="0.96" />
+  <path d="M40 37 L60 12 L82 37 Z" fill="#dc2626" />
+  <rect x="37" y="34" width="48" height="8" rx="4" fill="#ffffff" />
+  <circle cx="60" cy="12" r="5" fill="#ffffff" />
 </svg>

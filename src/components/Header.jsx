@@ -5,6 +5,8 @@ function Header({
   activeTab,
   onTabChange,
   onOpenOwnProfile,
+  snowEnabled,
+  onToggleSnow,
   unreadNotifs,
   notifications,
   isNotifOpen,
@@ -15,6 +17,7 @@ function Header({
 }) {
   return (
     <header className="header">
+      <div className="holiday-ribbon" aria-hidden="true"></div>
       <div className="header-inner">
         <button
           type="button"
@@ -22,10 +25,10 @@ function Header({
           onClick={() => onTabChange("feed")}
           title="Về trang chủ bảng tin"
         >
-          <div className="brand-logo" aria-hidden="true">L</div>
+          <div className="brand-logo" aria-hidden="true">🎄</div>
           <div className="brand-text">
             <h1>Letters Social</h1>
-            <p>Mạng xã hội lớp Ứng dụng Web</p>
+            <p>Giáng sinh 2026 • Lớp Ứng dụng Web</p>
           </div>
         </button>
 
@@ -70,6 +73,16 @@ function Header({
           >
             <span aria-hidden="true">🔖</span>
             <span className="nav-label">Đã lưu</span>
+          </button>
+
+          <button
+            type="button"
+            className={`nav-icon-btn ${snowEnabled ? "is-active" : ""}`}
+            onClick={onToggleSnow}
+            aria-pressed={snowEnabled}
+            title={snowEnabled ? "Tắt hiệu ứng tuyết rơi" : "Bật hiệu ứng tuyết rơi"}
+          >
+            <span aria-hidden="true">❄️</span>
           </button>
 
           <div className="notif-wrapper">

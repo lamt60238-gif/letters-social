@@ -137,7 +137,7 @@ function PostCard({
           onClick={() => onLike(post.id)}
           aria-pressed={post.liked}
         >
-          <span aria-hidden="true">{post.liked ? "💙" : "👍"}</span>
+          <span aria-hidden="true">{post.liked ? "❤️" : "👍"}</span>
           <span>{post.liked ? "Đã thích" : "Thích"}</span>
         </button>
 

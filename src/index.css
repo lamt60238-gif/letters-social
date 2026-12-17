@@ -2033,3 +2033,146 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Christmas Theme Overrides & Snowfall */
+.christmas-theme {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(220, 38, 38, 0.06), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(22, 163, 74, 0.07), transparent 38%),
+    linear-gradient(180deg, #eff6ff 0%, #f8fafc 45%, #fef2f2 100%);
+}
+
+.holiday-ribbon {
+  height: 3px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #dc2626 0px,
+    #dc2626 24px,
+    #16a34a 24px,
+    #16a34a 48px,
+    #eab308 48px,
+    #eab308 62px
+  );
+}
+
+.christmas-theme .brand-logo {
+  background: linear-gradient(135deg, #b91c1c 0%, #dc2626 60%, #15803d 100%);
+  box-shadow: 0 3px 10px rgba(185, 28, 28, 0.25);
+}
+
+.christmas-theme .brand-text h1 {
+  color: #b91c1c;
+}
+
+.christmas-theme .nav-icon-btn.is-active,
+.christmas-theme .menu-item.is-active,
+.christmas-theme .tag-filter-btn.is-active {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.christmas-theme .publish-btn,
+.christmas-theme .toggle-feed-btn,
+.christmas-theme .comment-submit,
+.christmas-theme .chat-send-btn {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+}
+
+.christmas-theme .publish-btn:hover:not(:disabled),
+.christmas-theme .toggle-feed-btn:hover,
+.christmas-theme .comment-submit:hover:not(:disabled),
+.christmas-theme .chat-send-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+  box-shadow: 0 6px 14px rgba(185, 28, 28, 0.28);
+}
+
+.christmas-theme .publish-btn:disabled,
+.christmas-theme .comment-submit:disabled,
+.christmas-theme .chat-send-btn:disabled {
+  background: #cbd5e1;
+  box-shadow: none;
+}
+
+.christmas-theme .post-tag {
+  background: #f0fdf4;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.christmas-theme .trending-name {
+  color: #15803d;
+}
+
+.christmas-theme .live-clock {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.christmas-theme .action-btn.is-liked {
+  background: #fef2f2;
+  color: #dc2626;
+  box-shadow: inset 0 0 0 1px #fecaca;
+}
+
+.christmas-theme .like-badge {
+  background: #fee2e2;
+}
+
+.christmas-theme .chat-header {
+  background: linear-gradient(135deg, #b91c1c 0%, #15803d 100%);
+}
+
+.christmas-theme .chat-msg.is-me .chat-msg-bubble {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+}
+
+.christmas-theme .profile-tab-btn.is-active {
+  color: #b91c1c;
+  border-bottom-color: #dc2626;
+}
+
+.christmas-theme .nav-avatar-img {
+  border-color: #fecaca;
+}
+
+.christmas-theme .footer {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #fecaca;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+/* Snowfall Overlay */
+@keyframes snowfallFall {
+  0% {
+    transform: translateY(-10vh) translateX(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(48vh) translateX(18px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(108vh) translateX(-12px) rotate(360deg);
+  }
+}
+
+.snowfall {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -8vh;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(59, 130, 246, 0.45);
+  user-select: none;
+  animation-name: snowfallFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
