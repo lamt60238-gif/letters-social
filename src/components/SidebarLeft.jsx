@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { POST_TAGS } from "../data/posts";
-import { getInitials } from "../utils/avatar";
 import { formatLiveClock } from "../utils/dateTime";
 
 function SidebarLeft({
@@ -38,9 +37,11 @@ function SidebarLeft({
             onClick={onOpenOwnProfile}
             title="Mở trang cá nhân"
           >
-            <div className="avatar avatar-lg profile-avatar" aria-hidden="true">
-              {getInitials(currentUser.displayName)}
-            </div>
+            <img
+              src={currentUser.avatarUrl}
+              alt={currentUser.displayName}
+              className="avatar avatar-lg profile-avatar avatar-img"
+            />
             <h3>{currentUser.displayName}</h3>
           </button>
           <p className="profile-handle">{currentUser.handle} • {currentUser.school}</p>
@@ -79,7 +80,10 @@ function SidebarLeft({
           className={`menu-item ${activeTab === "profile" ? "is-active" : ""}`}
           onClick={onOpenOwnProfile}
         >
-          <span>👤 Trang cá nhân</span>
+          <span className="menu-profile-item">
+            <img src={currentUser.avatarUrl} alt="" className="menu-avatar-img" />
+            <span>Trang cá nhân</span>
+          </span>
         </button>
         <button
           type="button"

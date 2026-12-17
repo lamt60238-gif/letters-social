@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { POST_TAGS } from "../data/posts";
-import { getInitials } from "../utils/avatar";
 import { readImageFile } from "../utils/media";
 
 function CreatePost({ currentUser, onCreatePost }) {
@@ -40,9 +39,11 @@ function CreatePost({ currentUser, onCreatePost }) {
     <section className="card create-post" aria-label="Tạo bài viết mới">
       <form onSubmit={handleSubmit}>
         <div className="create-post-top">
-          <div className="avatar" style={{ backgroundColor: "#2563eb" }} aria-hidden="true">
-            {currentUser ? getInitials(currentUser.displayName) : "B"}
-          </div>
+          <img
+            src={currentUser?.avatarUrl || "./avatar-default.svg"}
+            alt={currentUser?.displayName || "Bạn"}
+            className="avatar avatar-img"
+          />
           <textarea
             className="create-post-input"
             rows={2}

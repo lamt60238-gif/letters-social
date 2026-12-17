@@ -2,6 +2,7 @@ export const DEFAULT_CURRENT_USER = {
   id: "me",
   displayName: "Bạn (Sinh viên)",
   handle: "@ban.dev",
+  avatarUrl: "./avatar-default.svg",
   bio: "Đam mê lập trình web với React & Vite. Đang xây dựng mạng xã hội Letters Social Mini!",
   school: "Lớp Ứng dụng Web • Khóa 2026",
   location: "TP. Hồ Chí Minh",

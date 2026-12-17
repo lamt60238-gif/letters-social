@@ -1,5 +1,3 @@
-import { getInitials } from "../utils/avatar";
-
 function Header({
   currentUser,
   searchQuery,
@@ -133,10 +131,12 @@ function Header({
             onClick={onOpenOwnProfile}
             title="Trang cá nhân"
           >
-            <span className="nav-avatar" aria-hidden="true">
-              {getInitials(currentUser.displayName)}
-            </span>
-            <span className="nav-label">Trang cá nhân</span>
+            <img
+              src={currentUser.avatarUrl}
+              alt=""
+              className="nav-avatar-img"
+            />
+            <span className="nav-profile-text">Trang cá nhân</span>
           </button>
         </nav>
       </div>

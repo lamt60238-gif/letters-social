@@ -52,13 +52,21 @@ function PostCard({
             onClick={() => onViewProfile?.(profileTarget)}
             title={`Xem trang cá nhân của ${displayAuthor}`}
           >
-            <div
-              className="avatar"
-              style={{ backgroundColor: post.isOwn ? "#1d4ed8" : getAvatarColor(displayAuthor) }}
-              aria-hidden="true"
-            >
-              {getInitials(displayAuthor)}
-            </div>
+            {post.isOwn && currentUser?.avatarUrl ? (
+              <img
+                src={currentUser.avatarUrl}
+                alt={displayAuthor}
+                className="avatar avatar-img"
+              />
+            ) : (
+              <div
+                className="avatar"
+                style={{ backgroundColor: post.isOwn ? "#1d4ed8" : getAvatarColor(displayAuthor) }}
+                aria-hidden="true"
+              >
+                {getInitials(displayAuthor)}
+              </div>
+            )}
           </button>
           <div>
             <div className="author-row">
@@ -159,13 +167,21 @@ function PostCard({
               const commentAuthor = comment.isOwn && currentUser ? currentUser.displayName : comment.author;
               return (
                 <li key={comment.id} className="comment-item">
-                  <div
-                    className="avatar avatar-sm"
-                    style={{ backgroundColor: comment.isOwn ? "#1d4ed8" : getAvatarColor(commentAuthor) }}
-                    aria-hidden="true"
-                  >
-                    {getInitials(commentAuthor)}
-                  </div>
+                  {comment.isOwn && currentUser?.avatarUrl ? (
+                    <img
+                      src={currentUser.avatarUrl}
+                      alt={commentAuthor}
+                      className="avatar avatar-sm avatar-img"
+                    />
+                  ) : (
+                    <div
+                      className="avatar avatar-sm"
+                      style={{ backgroundColor: comment.isOwn ? "#1d4ed8" : getAvatarColor(commentAuthor) }}
+                      aria-hidden="true"
+                    >
+                      {getInitials(commentAuthor)}
+                    </div>
+                  )}
                   <div className="comment-body">
                     <div className="comment-bubble">
                       <span className="comment-author">{commentAuthor}</span>
@@ -201,13 +217,11 @@ function PostCard({
         )}
 
         <form className="comment-form" onSubmit={handleSubmitComment}>
-          <div
-            className="avatar avatar-sm"
-            style={{ backgroundColor: "#2563eb" }}
-            aria-hidden="true"
-          >
-            {currentUser ? getInitials(currentUser.displayName) : "B"}
-          </div>
+          <img
+            src={currentUser?.avatarUrl || "./avatar-default.svg"}
+            alt={currentUser?.displayName || "Bạn"}
+            className="avatar avatar-sm avatar-img"
+          />
           <input
             ref={inputRef}
             type="text"

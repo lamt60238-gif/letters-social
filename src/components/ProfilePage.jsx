@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CLASSMATE_PROFILES, COVER_THEMES } from "../data/profiles";
 import { getAvatarColor, getInitials } from "../utils/avatar";
+import { readImageFile } from "../utils/media";
 import CreatePost from "./CreatePost";
 import PostCard from "./PostCard";
 
@@ -44,6 +45,7 @@ function ProfilePage({
   const [editForm, setEditForm] = useState(() => ({
     displayName: currentUser.displayName,
     handle: currentUser.handle,
+    avatarUrl: currentUser.avatarUrl,
     bio: currentUser.bio,
     school: currentUser.school,
     location: currentUser.location,
@@ -63,6 +65,7 @@ function ProfilePage({
     setEditForm({
       displayName: currentUser.displayName,
       handle: currentUser.handle,
+      avatarUrl: currentUser.avatarUrl,
       bio: currentUser.bio,
       school: currentUser.school,
       location: currentUser.location,
@@ -112,17 +115,21 @@ function ProfilePage({
 
         <div className="profile-hero-body">
           <div className="profile-hero-head">
-            <div
-              className="avatar avatar-xl profile-hero-avatar"
-              style={{
-                backgroundColor: isOwnProfile
-                  ? "#1d4ed8"
-                  : getAvatarColor(profileData.displayName)
-              }}
-              aria-hidden="true"
-            >
-              {getInitials(profileData.displayName)}
-            </div>
+            {isOwnProfile ? (
+              <img
+                src={currentUser.avatarUrl}
+                alt={profileData.displayName}
+                className="avatar avatar-xl profile-hero-avatar avatar-img"
+              />
+            ) : (
+              <div
+                className="avatar avatar-xl profile-hero-avatar"
+                style={{ backgroundColor: getAvatarColor(profileData.displayName) }}
+                aria-hidden="true"
+              >
+                {getInitials(profileData.displayName)}
+              </div>
+            )}
 
             <div className="profile-hero-actions">
               {isOwnProfile ? (
@@ -225,6 +232,23 @@ function ProfilePage({
                 onChange={(e) => setEditForm(prev => ({ ...prev, bio: e.target.value }))}
               />
             </label>
+
+            <div className="cover-theme-picker">
+              <span>Ảnh đại diện tròn:</span>
+              <label className="tool-btn">
+                <span>🖼️ Chọn ảnh mới</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) =>
+                    readImageFile(e.target.files?.[0], (url) =>
+                      setEditForm(prev => ({ ...prev, avatarUrl: url }))
+                    )
+                  }
+                  hidden
+                />
+              </label>
+            </div>
 
             <div className="cover-theme-picker">
               <span>Màu ảnh bìa:</span>

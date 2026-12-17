@@ -1781,3 +1781,44 @@ body {
     align-items: flex-start;
   }
 }
+
+/* Circular Profile Avatar Image + Label */
+.avatar-img {
+  object-fit: cover;
+  border-radius: 50%;
+  background: #eff6ff;
+}
+
+.nav-profile-btn {
+  padding: 5px 12px 5px 6px;
+  gap: 8px;
+}
+
+.nav-avatar-img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  border: 1.5px solid #bfdbfe;
+}
+
+.nav-profile-text {
+  white-space: nowrap;
+}
+
+.menu-profile-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-avatar-img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
