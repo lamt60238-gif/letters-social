@@ -1,29 +1,14 @@
 import { useRef, useState } from "react";
+import { getAvatarColor, getInitials } from "../utils/avatar";
 
-const AVATAR_COLORS = [
-  "#2563eb",
-  "#7c3aed",
-  "#0891b2",
-  "#db2777",
-  "#059669",
-  "#d97706"
-];
-
-function getInitials(name) {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0][0].toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
-function getAvatarColor(name) {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
-}
-
-function PostCard({ post, onLike, onAddComment }) {
+function PostCard({
+  post,
+  onLike,
+  onAddComment,
+  onToggleSave,
+  onShare,
+  onDeletePost
+}) {
   console.log("Render PostCard:", post.id);
   const [commentText, setCommentText] = useState("");
   const inputRef = useRef(null);
@@ -55,14 +40,43 @@ function PostCard({ post, onLike, onAddComment }) {
             <div className="post-meta">
               <span>{post.time}</span>
               <span aria-hidden="true">•</span>
-              <span>Công khai</span>
+              <span>Công khai 🌐</span>
             </div>
           </div>
         </div>
-        {post.tag && <span className="post-tag">{post.tag}</span>}
+
+        <div className="post-header-right">
+          {post.tag && <span className="post-tag">#{post.tag}</span>}
+          <button
+            type="button"
+            className={`save-icon-btn ${post.saved ? "is-saved" : ""}`}
+            onClick={() => onToggleSave(post.id)}
+            title={post.saved ? "Bỏ lưu bài viết" : "Lưu bài viết"}
+            aria-pressed={post.saved}
+          >
+            {post.saved ? "🔖" : "📑"}
+          </button>
+          {post.author === "Bạn" && (
+            <button
+              type="button"
+              className="delete-post-btn"
+              onClick={() => onDeletePost(post.id)}
+              title="Xóa bài viết"
+              aria-label="Xóa bài viết"
+            >
+              🗑️
+            </button>
+          )}
+        </div>
       </div>
 
       <p className="post-content">{post.content}</p>
+
+      {post.image && (
+        <div className="post-image-wrap">
+          <img src={post.image} alt={`Ảnh đính kèm từ ${post.author}`} className="post-image" />
+        </div>
+      )}
 
       <div className="post-stats">
         <span className="likes-summary">
@@ -70,7 +84,7 @@ function PostCard({ post, onLike, onAddComment }) {
           {post.likes} lượt thích
         </span>
         <span className="comments-summary">
-          {post.comments.length} bình luận
+          {post.comments.length} bình luận • {post.shares || 0} chia sẻ
         </span>
       </div>
 
@@ -92,6 +106,15 @@ function PostCard({ post, onLike, onAddComment }) {
         >
           <span aria-hidden="true">💬</span>
           <span>Bình luận</span>
+        </button>
+
+        <button
+          type="button"
+          className="action-btn"
+          onClick={() => onShare(post.id)}
+        >
+          <span aria-hidden="true">↗️</span>
+          <span>Chia sẻ</span>
         </button>
       </div>
 

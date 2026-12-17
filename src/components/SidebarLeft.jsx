@@ -1,0 +1,89 @@
+import { POST_TAGS } from "../data/posts";
+
+function SidebarLeft({
+  activeTab,
+  onTabChange,
+  selectedTag,
+  onSelectTag,
+  postsCount,
+  savedCount,
+  totalLikes
+}) {
+  return (
+    <aside className="sidebar-left" aria-label="Menu cá nhân và bộ lọc">
+      <div className="card profile-card">
+        <div className="profile-cover" aria-hidden="true"></div>
+        <div className="profile-info">
+          <div className="avatar avatar-lg profile-avatar" aria-hidden="true">B</div>
+          <h3>Bạn (Sinh viên)</h3>
+          <p className="profile-handle">@ban.dev • Lớp Ứng dụng Web</p>
+        </div>
+        <div className="profile-metrics">
+          <div>
+            <strong>{postsCount}</strong>
+            <span>Bài viết</span>
+          </div>
+          <div>
+            <strong>{totalLikes}</strong>
+            <span>Lượt thích</span>
+          </div>
+          <div>
+            <strong>{savedCount}</strong>
+            <span>Đã lưu</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="card menu-card">
+        <h4 className="card-title">Khám phá</h4>
+        <button
+          type="button"
+          className={`menu-item ${activeTab === "feed" ? "is-active" : ""}`}
+          onClick={() => onTabChange("feed")}
+        >
+          <span>📰 Bảng tin chung</span>
+          <span className="menu-count">{postsCount}</span>
+        </button>
+        <button
+          type="button"
+          className={`menu-item ${activeTab === "popular" ? "is-active" : ""}`}
+          onClick={() => onTabChange("popular")}
+        >
+          <span>🔥 Bài viết nổi bật</span>
+        </button>
+        <button
+          type="button"
+          className={`menu-item ${activeTab === "saved" ? "is-active" : ""}`}
+          onClick={() => onTabChange("saved")}
+        >
+          <span>🔖 Đã lưu</span>
+          <span className="menu-count">{savedCount}</span>
+        </button>
+      </div>
+
+      <div className="card menu-card">
+        <h4 className="card-title">Chủ đề</h4>
+        <div className="tag-cloud">
+          <button
+            type="button"
+            className={`tag-filter-btn ${selectedTag === "Tất cả" ? "is-active" : ""}`}
+            onClick={() => onSelectTag("Tất cả")}
+          >
+            Tất cả
+          </button>
+          {POST_TAGS.map(tag => (
+            <button
+              key={tag}
+              type="button"
+              className={`tag-filter-btn ${selectedTag === tag ? "is-active" : ""}`}
+              onClick={() => onSelectTag(tag)}
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      </div>
+    </aside>
+  );
+}
+export default SidebarLeft;

@@ -1,3 +1,13 @@
+export const POST_TAGS = [
+  "React Cơ bản",
+  "Component",
+  "Props",
+  "State & Render",
+  "Buổi 5",
+  "Thảo luận",
+  "Hỏi đáp"
+];
+
 export const initialPosts = [
   {
     id: 1,
@@ -8,6 +18,8 @@ export const initialPosts = [
     content: "Hôm nay bắt đầu học React! Cảm giác tách giao diện thành từng Component nhỏ gọn gàng và dễ quản lý hơn hẳn.",
     likes: 12,
     liked: false,
+    saved: false,
+    shares: 2,
     comments: [
       { id: 101, author: "Trần Quốc Bảo", time: "08:42", text: "Chuẩn luôn, học tới State với Props còn thấy hay nữa!" },
       { id: 102, author: "Phạm Thu Hà", time: "08:55", text: "Cố lên Minh Anh ơi 👏" }
@@ -22,6 +34,8 @@ export const initialPosts = [
     content: "Mình vừa tạo Component đầu tiên cho dự án Letters Social Mini. Chia header, feed, card riêng biệt nhìn rất chuyên nghiệp.",
     likes: 9,
     liked: false,
+    saved: true,
+    shares: 1,
     comments: [
       { id: 201, author: "Lê Hoài Nam", time: "09:28", text: "Nhìn bố cục sạch sẽ quá bạn!" }
     ]
@@ -35,6 +49,8 @@ export const initialPosts = [
     content: "Props giúp tái sử dụng giao diện cực kỳ hiệu quả. Chỉ cần một PostCard mà render được cả danh sách bài viết bằng map().",
     likes: 7,
     liked: false,
+    saved: false,
+    shares: 3,
     comments: []
   },
   {
@@ -46,6 +62,8 @@ export const initialPosts = [
     content: "State thay đổi, giao diện tự động cập nhật ngay lập tức mà không cần thao tác DOM thủ công. React quá đỉnh!",
     likes: 18,
     liked: false,
+    saved: false,
+    shares: 4,
     comments: [
       { id: 401, author: "Võ Gia Huy", time: "11:35", text: "Nhớ là luôn cập nhật State bất biến nhé!" }
     ]
@@ -56,9 +74,11 @@ export const initialPosts = [
     handle: "@giahuy.code",
     time: "13:45 • Hôm nay",
     tag: "Buổi 5",
-    content: "Cùng xây dựng Letters Social Mini! Mọi người thử bấm Thích, Hủy thích và để lại bình luận bên dưới xem sao nhé.",
+    content: "Cùng xây dựng Letters Social Mini! Mọi người thử đăng bài mới, tìm kiếm, lưu bài viết và nhắn tin trao đổi bên dưới nhé.",
     likes: 15,
     liked: false,
+    saved: false,
+    shares: 5,
     comments: [
       { id: 501, author: "Nguyễn Minh Anh", time: "13:52", text: "Đã test mượt mà luôn 🔥" }
     ]
