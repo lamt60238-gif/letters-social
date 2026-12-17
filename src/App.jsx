@@ -298,6 +298,8 @@ function App() {
               <p>Bảng tin đang được ẩn. Nhấn <strong>Hiện bảng tin</strong> để xem lại các bài viết.</p>
             </div>
           )}
+
+          <Footer />
         </main>
 
         <SidebarRight
@@ -328,8 +330,6 @@ function App() {
           {toast}
         </div>
       )}
-
-      <Footer />
     </div>
   );
 }
