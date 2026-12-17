@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { getAvatarColor, getInitials } from "../utils/avatar";
 import { readImageFile } from "../utils/media";
 
+// Hiển thị một bài viết và nhận các hàm xử lý từ component cha.
 function PostCard({
   post,
   currentUser,
@@ -13,19 +14,26 @@ function PostCard({
   onViewProfile
 }) {
   console.log("Render PostCard:", post.id);
+
+  // State lưu nội dung và ảnh đính kèm của bình luận đang nhập.
   const [commentText, setCommentText] = useState("");
   const [commentImage, setCommentImage] = useState("");
+
+  // Ref dùng để focus ô nhập bình luận và đặt lại ô chọn file.
   const inputRef = useRef(null);
   const fileInputRef = useRef(null);
 
+  // Chọn tên, tên tài khoản và trang cá nhân tương ứng của bài viết.
   const displayAuthor = post.isOwn && currentUser ? currentUser.displayName : post.author;
   const displayHandle = post.isOwn && currentUser ? currentUser.handle : post.handle;
   const profileTarget = post.isOwn ? "me" : post.author;
 
+  // Đọc ảnh bình luận và chuyển sang định dạng Data URL để xem trước.
   function handleCommentImageChange(e) {
     readImageFile(e.target.files?.[0], setCommentImage);
   }
 
+  // Xóa ảnh bình luận đang xem trước và đặt lại giá trị ô input file.
   function handleRemoveCommentImage() {
     setCommentImage("");
     if (fileInputRef.current) {
@@ -33,6 +41,7 @@ function PostCard({
     }
   }
 
+  // Gửi bình luận: kiểm tra dữ liệu, gọi hàm cha, rồi xóa form.
   function handleSubmitComment(e) {
     e.preventDefault();
     const trimmed = commentText.trim();
@@ -44,8 +53,11 @@ function PostCard({
 
   return (
     <article className="post-card">
+      {/* Thẻ chứa toàn bộ nội dung của một bài viết. */}
+      {/* Phần đầu bài viết: avatar, tên tác giả, thời gian, chủ đề và nút thao tác. */}
       <div className="post-header">
         <div className="post-author">
+          {/* Nhấn avatar để mở trang cá nhân của tác giả. */}
           <button
             type="button"
             className="avatar-btn"
@@ -70,6 +82,7 @@ function PostCard({
           </button>
           <div>
             <div className="author-row">
+              {/* Tên tác giả có thể nhấn để xem trang cá nhân. */}
               <button
                 type="button"
                 className="author-name-btn"
@@ -80,6 +93,7 @@ function PostCard({
               {displayHandle && <span className="author-handle">{displayHandle}</span>}
             </div>
             <div className="post-meta">
+              {/* Hiển thị thời gian đăng và mức quyền riêng tư. */}
               <span>{post.time}</span>
               <span aria-hidden="true">•</span>
               <span>Công khai 🌐</span>
@@ -88,7 +102,9 @@ function PostCard({
         </div>
 
         <div className="post-header-right">
+          {/* Hiển thị chủ đề nếu bài viết có tag. */}
           {post.tag && <span className="post-tag">#{post.tag}</span>}
+          {/* Lưu hoặc bỏ lưu bài viết. */}
           <button
             type="button"
             className={`save-icon-btn ${post.saved ? "is-saved" : ""}`}
@@ -98,6 +114,7 @@ function PostCard({
           >
             {post.saved ? "🔖" : "📑"}
           </button>
+          {/* Chỉ cho phép xóa bài viết của chính người dùng. */}
           {(post.isOwn || post.author === "Bạn") && (
             <button
               type="button"
@@ -112,14 +129,17 @@ function PostCard({
         </div>
       </div>
 
+      {/* Nội dung văn bản của bài viết. */}
       <p className="post-content">{post.content}</p>
 
+      {/* Hiển thị ảnh đính kèm nếu bài viết có ảnh. */}
       {post.image && (
         <div className="post-image-wrap">
           <img src={post.image} alt={`Ảnh đính kèm từ ${post.author}`} className="post-image" />
         </div>
       )}
 
+      {/* Thống kê lượt thích, bình luận và chia sẻ. */}
       <div className="post-stats">
         <span className="likes-summary">
           <span className="like-badge" aria-hidden="true">👍</span>
@@ -130,7 +150,9 @@ function PostCard({
         </span>
       </div>
 
+      {/* Nhóm nút thao tác chính của bài viết. */}
       <div className="post-actions">
+        {/* Thích hoặc bỏ thích bài viết. */}
         <button
           type="button"
           className={`action-btn ${post.liked ? "is-liked" : ""}`}
@@ -141,6 +163,7 @@ function PostCard({
           <span>{post.liked ? "Đã thích" : "Thích"}</span>
         </button>
 
+        {/* Focus ô nhập bình luận để người dùng viết ngay. */}
         <button
           type="button"
           className="action-btn"
@@ -150,6 +173,7 @@ function PostCard({
           <span>Bình luận</span>
         </button>
 
+        {/* Tăng số lượt chia sẻ và hiển thị thông báo từ component cha. */}
         <button
           type="button"
           className="action-btn"
@@ -160,13 +184,16 @@ function PostCard({
         </button>
       </div>
 
+      {/* Khu vực hiển thị và gửi bình luận. */}
       <div className="comments-section">
+        {/* Danh sách các bình luận nếu bài viết có ít nhất một bình luận. */}
         {post.comments.length > 0 && (
           <ul className="comment-list">
             {post.comments.map(comment => {
               const commentAuthor = comment.isOwn && currentUser ? currentUser.displayName : comment.author;
               return (
                 <li key={comment.id} className="comment-item">
+                  {/* Avatar của người bình luận. */}
                   {comment.isOwn && currentUser?.avatarUrl ? (
                     <img
                       src={currentUser.avatarUrl}
@@ -184,6 +211,7 @@ function PostCard({
                   )}
                   <div className="comment-body">
                     <div className="comment-bubble">
+                      {/* Tên, nội dung và ảnh đính kèm của bình luận. */}
                       <span className="comment-author">{commentAuthor}</span>
                       {comment.text && <p className="comment-text">{comment.text}</p>}
                       {comment.image && (
@@ -194,6 +222,7 @@ function PostCard({
                         />
                       )}
                     </div>
+                    {/* Thời gian người dùng gửi bình luận. */}
                     <span className="comment-time">{comment.time}</span>
                   </div>
                 </li>
@@ -202,9 +231,11 @@ function PostCard({
           </ul>
         )}
 
+        {/* Xem trước ảnh bình luận trước khi gửi. */}
         {commentImage && (
           <div className="comment-image-preview-wrap">
             <img src={commentImage} alt="Xem trước ảnh bình luận" className="comment-image-preview" />
+            {/* Gỡ ảnh đã chọn khỏi bản xem trước. */}
             <button
               type="button"
               className="comment-remove-img"
@@ -216,12 +247,15 @@ function PostCard({
           </div>
         )}
 
+        {/* Form nhập và gửi bình luận. */}
         <form className="comment-form" onSubmit={handleSubmitComment}>
+          {/* Avatar của người đang đăng nhập. */}
           <img
             src={currentUser?.avatarUrl || "./avatar-default.svg"}
             alt={currentUser?.displayName || "Bạn"}
             className="avatar avatar-sm avatar-img"
           />
+          {/* Ô nhập nội dung bình luận. */}
           <input
             ref={inputRef}
             type="text"
@@ -231,6 +265,7 @@ function PostCard({
             onChange={(e) => setCommentText(e.target.value)}
             aria-label={`Viết bình luận cho bài viết của ${post.author}`}
           />
+          {/* Nút đính kèm ảnh; input file được ẩn bằng thuộc tính hidden. */}
           <label className="comment-attach-btn" title="Đính kèm ảnh vào bình luận">
             <span aria-hidden="true">📷</span>
             <input
@@ -241,6 +276,7 @@ function PostCard({
               hidden
             />
           </label>
+          {/* Chỉ cho phép gửi khi có nội dung hoặc ảnh. */}
           <button
             type="submit"
             className="comment-submit"
