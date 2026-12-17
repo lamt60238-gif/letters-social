@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { POST_TAGS } from "../data/posts";
+import { formatLiveClock } from "../utils/dateTime";
 
 function SidebarLeft({
   activeTab,
@@ -9,6 +11,15 @@ function SidebarLeft({
   savedCount,
   totalLikes
 }) {
+  const [clockText, setClockText] = useState(() => formatLiveClock());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setClockText(formatLiveClock());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
     <aside className="sidebar-left" aria-label="Menu cá nhân và bộ lọc">
       <div className="card profile-card">
@@ -17,6 +28,9 @@ function SidebarLeft({
           <div className="avatar avatar-lg profile-avatar" aria-hidden="true">B</div>
           <h3>Bạn (Sinh viên)</h3>
           <p className="profile-handle">@ban.dev • Lớp Ứng dụng Web</p>
+          <p className="live-clock" aria-label="Ngày giờ hiện tại">
+            🕒 {clockText}
+          </p>
         </div>
         <div className="profile-metrics">
           <div>

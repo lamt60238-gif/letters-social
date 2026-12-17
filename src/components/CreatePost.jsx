@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { POST_TAGS } from "../data/posts";
+import { readImageFile } from "../utils/media";
 
 function CreatePost({ onCreatePost }) {
   const [content, setContent] = useState("");
@@ -8,15 +9,7 @@ function CreatePost({ onCreatePost }) {
   const fileInputRef = useRef(null);
 
   function handleImageChange(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setImageData(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    readImageFile(e.target.files?.[0], setImageData);
   }
 
   function handleRemoveImage() {

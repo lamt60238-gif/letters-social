@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { getAvatarColor, getInitials } from "../utils/avatar";
+import { readImageFile } from "../utils/media";
 
 function PostCard({
   post,
@@ -11,14 +12,28 @@ function PostCard({
 }) {
   console.log("Render PostCard:", post.id);
   const [commentText, setCommentText] = useState("");
+  const [commentImage, setCommentImage] = useState("");
   const inputRef = useRef(null);
+  const fileInputRef = useRef(null);
+
+  function handleCommentImageChange(e) {
+    readImageFile(e.target.files?.[0], setCommentImage);
+  }
+
+  function handleRemoveCommentImage() {
+    setCommentImage("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
 
   function handleSubmitComment(e) {
     e.preventDefault();
     const trimmed = commentText.trim();
-    if (!trimmed) return;
-    onAddComment(post.id, trimmed);
+    if (!trimmed && !commentImage) return;
+    onAddComment(post.id, { text: trimmed, image: commentImage });
     setCommentText("");
+    handleRemoveCommentImage();
   }
 
   return (
@@ -133,13 +148,34 @@ function PostCard({
                 <div className="comment-body">
                   <div className="comment-bubble">
                     <span className="comment-author">{comment.author}</span>
-                    <p className="comment-text">{comment.text}</p>
+                    {comment.text && <p className="comment-text">{comment.text}</p>}
+                    {comment.image && (
+                      <img
+                        src={comment.image}
+                        alt={`Ảnh bình luận từ ${comment.author}`}
+                        className="comment-image"
+                      />
+                    )}
                   </div>
                   <span className="comment-time">{comment.time}</span>
                 </div>
               </li>
             ))}
           </ul>
+        )}
+
+        {commentImage && (
+          <div className="comment-image-preview-wrap">
+            <img src={commentImage} alt="Xem trước ảnh bình luận" className="comment-image-preview" />
+            <button
+              type="button"
+              className="comment-remove-img"
+              onClick={handleRemoveCommentImage}
+              aria-label="Gỡ ảnh bình luận"
+            >
+              ✕
+            </button>
+          </div>
         )}
 
         <form className="comment-form" onSubmit={handleSubmitComment}>
@@ -159,10 +195,20 @@ function PostCard({
             onChange={(e) => setCommentText(e.target.value)}
             aria-label={`Viết bình luận cho bài viết của ${post.author}`}
           />
+          <label className="comment-attach-btn" title="Đính kèm ảnh vào bình luận">
+            <span aria-hidden="true">📷</span>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleCommentImageChange}
+              hidden
+            />
+          </label>
           <button
             type="submit"
             className="comment-submit"
-            disabled={!commentText.trim()}
+            disabled={!commentText.trim() && !commentImage}
           >
             Gửi
           </button>

@@ -14,11 +14,7 @@ import {
   INITIAL_UNREAD,
   buildAutoReply
 } from "./data/chat";
-
-function getCurrentTimeLabel() {
-  const now = new Date();
-  return now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-}
+import { formatDateTime } from "./utils/dateTime";
 
 function App() {
   const [posts, setPosts] = useState(initialPosts);
@@ -61,7 +57,7 @@ function App() {
 
   function pushNotification(text) {
     setNotifications(prev => [
-      { id: Date.now(), text, time: "Vừa xong", read: false },
+      { id: Date.now(), text, time: formatDateTime(), read: false },
       ...prev
     ]);
   }
@@ -78,12 +74,13 @@ function App() {
     }));
   }
 
-  function handleAddComment(postId, text) {
+  function handleAddComment(postId, { text, image }) {
     const newComment = {
       id: Date.now(),
       author: "Bạn",
-      time: "Vừa xong",
-      text
+      time: formatDateTime(),
+      text,
+      image
     };
     setPosts(prev => prev.map(post =>
       post.id === postId
@@ -98,7 +95,7 @@ function App() {
       id: Date.now(),
       author: "Bạn",
       handle: "@ban.dev",
-      time: `${getCurrentTimeLabel()} • Vừa xong`,
+      time: formatDateTime(),
       tag,
       content,
       image,
@@ -145,7 +142,7 @@ function App() {
   }
 
   function handleSendMessage(contactId, text) {
-    const time = getCurrentTimeLabel();
+    const time = formatDateTime();
     const userMessage = { id: Date.now(), sender: "me", text, time };
     setMessagesByContact(prev => ({
       ...prev,
@@ -158,7 +155,7 @@ function App() {
         id: Date.now() + 1,
         sender: "them",
         text: buildAutoReply(text),
-        time: getCurrentTimeLabel()
+        time: formatDateTime()
       };
       setMessagesByContact(prev => ({
         ...prev,
