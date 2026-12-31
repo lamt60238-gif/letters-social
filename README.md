@@ -15,6 +15,9 @@ navigation bar or open these routes directly:
 Run `npm install` and `npm run dev` from this directory. Vite serves direct
 route requests during development.
 
+The GitHub Pages build uses `/letters-social/` as its base path and includes a
+fallback for direct loads of nested routes.
+
 The theme menu includes Tết, Noel, Tình yêu, Sáng, and Tối. Festive themes add
 falling red envelopes, snow, or hearts; decorative motion is disabled when the
 system requests reduced motion.
