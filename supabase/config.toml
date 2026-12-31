@@ -1,0 +1,4 @@
+project_id = "letters-social"
+
+[functions.live-location]
+verify_jwt = false

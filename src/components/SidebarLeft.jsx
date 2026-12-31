@@ -100,6 +100,41 @@ function SidebarLeft({
           <span>🔖 Đã lưu</span>
           <span className="menu-count">{savedCount}</span>
         </button>
+        <button
+          type="button"
+          className={`menu-item ${activeTab === "friends" ? "is-active" : ""}`}
+          onClick={() => onTabChange("friends")}
+        >
+          <span>👥 Bạn bè</span>
+        </button>
+        <button
+          type="button"
+          className={`menu-item ${activeTab === "groups" ? "is-active" : ""}`}
+          onClick={() => onTabChange("groups")}
+        >
+          <span>👨‍👩‍👧‍👦 Nhóm</span>
+        </button>
+        <button
+          type="button"
+          className={`menu-item ${activeTab === "events" ? "is-active" : ""}`}
+          onClick={() => onTabChange("events")}
+        >
+          <span>📅 Sự kiện</span>
+        </button>
+        <button
+          type="button"
+          className={`menu-item ${activeTab === "api" ? "is-active" : ""}`}
+          onClick={() => onTabChange("api")}
+        >
+          <span>🌐 Tiện ích API</span>
+        </button>
+        <button
+          type="button"
+          className={`menu-item ${activeTab === "map" ? "is-active" : ""}`}
+          onClick={() => onTabChange("map")}
+        >
+          <span>🗺️ Bản đồ địa điểm</span>
+        </button>
       </div>
 
       <div className="card menu-card">

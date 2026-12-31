@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Header from "./components/Header";
+import Navigation from "./components/Navigation";
 import SidebarLeft from "./components/SidebarLeft";
-import CreatePost from "./components/CreatePost";
-import NewsFeed from "./components/NewsFeed";
-import ProfilePage from "./components/ProfilePage";
+import ProfilePage from "./pages/ProfilePage";
 import SidebarRight from "./components/SidebarRight";
 import ChatWidget from "./components/ChatWidget";
-import Snowfall from "./components/Snowfall";
 import Footer from "./components/Footer";
+import AuthScreen from "./components/AuthScreen";
+import HomePage from "./pages/HomePage";
+import CreatePostPage from "./pages/CreatePostPage";
+import MapPage from "./pages/MapPage";
+import AboutPage from "./pages/AboutPage";
+import PostDetailPage from "./pages/PostDetailPage";
+import NotFoundPage from "./pages/NotFoundPage";
 import { initialPosts } from "./data/posts";
 import { DEFAULT_CURRENT_USER } from "./data/profiles";
+import { THEMES } from "./data/themes";
 import {
   CONTACTS,
   INITIAL_MESSAGES,
@@ -19,17 +26,78 @@ import {
 } from "./data/chat";
 import { formatDateTime } from "./utils/dateTime";
 
+const DEMO_ACCOUNT = {
+  displayName: "Bạn (Sinh viên)",
+  email: "demo@letters.dev",
+  password: "123456"
+};
+
+const THEME_FALLING_PARTICLES = {
+  tet: "🧧",
+  christmas: "❄",
+  love: "💗"
+};
+
+function loadStoredAccounts() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("letters-social-accounts"));
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(account =>
+        account &&
+        typeof account.email === "string" &&
+        typeof account.password === "string"
+      )
+      .map(account => ({
+        ...account,
+        email: account.email.trim().toLowerCase()
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function normalizeEmail(email) {
+  return email.trim().toLowerCase();
+}
+
 function App() {
+  const navigate = useNavigate();
+  const routerLocation = useLocation();
+  const [session, setSession] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("letters-social-session")) || null;
+    } catch {
+      return null;
+    }
+  });
+  const [authError, setAuthError] = useState("");
+  const [themeId, setThemeId] = useState(() => {
+    const saved = localStorage.getItem("letters-social-theme");
+    return THEMES.some(t => t.id === saved) ? saved : "dark";
+  });
   const [currentUser, setCurrentUser] = useState(DEFAULT_CURRENT_USER);
   const [viewedProfileKey, setViewedProfileKey] = useState("me");
-  const [snowEnabled, setSnowEnabled] = useState(true);
-
   const [posts, setPosts] = useState(initialPosts);
   const [showFeed, setShowFeed] = useState(true);
+  const [showMap, setShowMap] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState(null);
+  const [mapSelection, setMapSelection] = useState(null);
+  const incomingLiveShareId = new URLSearchParams(routerLocation.search).get("liveLocation");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState("Tất cả");
-  const [activeTab, setActiveTab] = useState("feed");
+  const requestedTab = new URLSearchParams(routerLocation.search).get("view");
+  const homeTabs = ["feed", "saved", "popular", "friends", "groups", "events", "api"];
+  const activeTab = routerLocation.pathname === "/map"
+    ? "map"
+    : routerLocation.pathname === "/profile"
+      ? "profile"
+      : routerLocation.pathname === "/"
+        ? (homeTabs.includes(requestedTab) ? requestedTab : "feed")
+        : "feed";
   const [sortBy, setSortBy] = useState("newest");
+  const [currentPage, setCurrentPage] = useState(1);
+  const postsPerPage = 3;
 
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -46,8 +114,19 @@ function App() {
   console.log("Render App");
 
   useEffect(() => {
-    document.title = `🎄 Letters Social - ${posts.length} bài viết`;
+    document.title = `Letters Social - ${posts.length} bài viết`;
   }, [posts.length]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = themeId;
+    localStorage.setItem("letters-social-theme", themeId);
+  }, [themeId]);
+
+  useEffect(() => {
+    if (routerLocation.pathname === "/" && incomingLiveShareId) {
+      navigate({ pathname: "/map", search: routerLocation.search }, { replace: true });
+    }
+  }, [incomingLiveShareId, routerLocation.pathname, routerLocation.search, navigate]);
 
   useEffect(() => {
     return () => {
@@ -71,7 +150,7 @@ function App() {
 
   function handleViewProfile(profileKey = "me") {
     setViewedProfileKey(profileKey);
-    setActiveTab("profile");
+    navigate("/profile");
   }
 
   function handleUpdateProfile(updatedUser) {
@@ -108,7 +187,7 @@ function App() {
     showToast("Đã thêm bình luận mới.");
   }
 
-  function handleCreatePost({ content, tag, image }) {
+  function handleCreatePost({ content, tag, image, location }) {
     const newPost = {
       id: Date.now(),
       isOwn: true,
@@ -118,6 +197,7 @@ function App() {
       tag,
       content,
       image,
+      ...(location ? { location } : {}),
       likes: 0,
       liked: false,
       saved: false,
@@ -125,13 +205,41 @@ function App() {
       comments: []
     };
     setPosts(prev => [newPost, ...prev]);
-    if (activeTab !== "profile") {
-      setActiveTab("feed");
-    }
     setSelectedTag("Tất cả");
     setShowFeed(true);
+    if (location) {
+      setSelectedLocation(null);
+      setMapSelection(null);
+    }
+    if (routerLocation.pathname === "/" && routerLocation.search) {
+      navigate("/", { replace: true });
+    }
     pushNotification(`Bạn vừa đăng bài viết mới trong chủ đề #${tag}.`);
     showToast("Đăng bài viết thành công!");
+  }
+
+  function handleUseMapLocation(location = mapSelection) {
+    if (!location) return;
+    setSelectedLocation(location);
+    setMapSelection(null);
+    setShowMap(false);
+    navigate("/create");
+    showToast("Đã chọn vị trí cho bài đăng.");
+  }
+
+  function handleOpenPostMap() {
+    navigate("/map");
+  }
+
+  function handleTabChange(tab) {
+    setCurrentPage(1);
+    if (tab === "map") {
+      navigate("/map");
+    } else if (tab === "profile") {
+      navigate("/profile");
+    } else {
+      navigate(tab === "feed" ? "/" : `/?view=${encodeURIComponent(tab)}`);
+    }
   }
 
   function handleToggleSave(postId) {
@@ -192,7 +300,73 @@ function App() {
   function handleResetFilters() {
     setSearchQuery("");
     setSelectedTag("Tất cả");
-    setActiveTab("feed");
+    setCurrentPage(1);
+    navigate("/");
+  }
+
+  function handleRegister({ displayName, email, password }) {
+    const accounts = loadStoredAccounts();
+    const normalizedEmail = normalizeEmail(email);
+
+    if (
+      normalizedEmail === DEMO_ACCOUNT.email ||
+      accounts.some(account => normalizeEmail(account.email) === normalizedEmail)
+    ) {
+      setAuthError("Email này đã được đăng ký.");
+      return;
+    }
+
+    const account = { displayName, email: normalizedEmail, password };
+    const nextAccounts = [...accounts, account];
+
+    try {
+      localStorage.setItem("letters-social-accounts", JSON.stringify(nextAccounts));
+      const nextSession = { email: normalizedEmail, displayName };
+      localStorage.setItem("letters-social-session", JSON.stringify(nextSession));
+
+      setCurrentUser(prev => ({ ...prev, displayName, handle: `@${normalizedEmail.split("@")[0]}` }));
+      setAuthError("");
+      setSession(nextSession);
+    } catch {
+      setAuthError("Không thể lưu tài khoản trên trình duyệt. Hãy kiểm tra quyền lưu dữ liệu.");
+    }
+  }
+
+  function handleLogin({ email, password }) {
+    const accounts = loadStoredAccounts();
+    const normalizedEmail = normalizeEmail(email);
+    const allAccounts = [DEMO_ACCOUNT, ...accounts];
+
+    const account = allAccounts.find(
+      item =>
+        normalizeEmail(item.email) === normalizedEmail &&
+        String(item.password) === password
+    );
+    if (!account) {
+      setAuthError("Email hoặc mật khẩu không đúng. Hãy thử tạo tài khoản hoặc dùng tài khoản demo.");
+      return;
+    }
+
+    const nextSession = { email: account.email, displayName: account.displayName };
+    try {
+      localStorage.setItem("letters-social-session", JSON.stringify(nextSession));
+      setCurrentUser(prev => ({
+        ...prev,
+        displayName: account.displayName,
+        handle: `@${normalizeEmail(account.email).split("@")[0]}`
+      }));
+      setAuthError("");
+      setSession(nextSession);
+    } catch {
+      setAuthError("Không thể lưu phiên đăng nhập trên trình duyệt.");
+    }
+  }
+
+  function handleLogout() {
+    localStorage.removeItem("letters-social-session");
+    setSession(null);
+    setChatOpen(false);
+    navigate("/");
   }
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -214,28 +388,75 @@ function App() {
       return b.id - a.id;
     });
 
+  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / postsPerPage));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const paginatedPosts = filteredPosts.slice(
+    (safeCurrentPage - 1) * postsPerPage,
+    safeCurrentPage * postsPerPage
+  );
+
   const totalLikes = posts.reduce((sum, post) => sum + post.likes, 0);
   const savedCount = posts.filter(post => post.saved).length;
   const unreadNotifs = notifications.filter(n => !n.read).length;
   const totalUnreadChat = Object.values(unreadByContact).reduce((sum, n) => sum + n, 0);
 
+  if (!session) {
+    if (incomingLiveShareId) {
+      return (
+        <>
+          <div className="aurora-bg" aria-hidden="true" />
+          <main className="map-share-page">
+            <header className="map-share-heading">
+              <strong>Letters Social</strong>
+              <span>Vị trí được chia sẻ trực tiếp</span>
+            </header>
+            <MapPage incomingLiveShareId={incomingLiveShareId} />
+          </main>
+        </>
+      );
+    }
+
+    return (
+      <AuthScreen
+        onLogin={handleLogin}
+        onRegister={handleRegister}
+        onClearError={() => setAuthError("")}
+        authError={authError}
+      />
+    );
+  }
+
   return (
-    <div className="app-shell christmas-theme">
-      <Snowfall enabled={snowEnabled} />
+    <>
+      <div className="aurora-bg" aria-hidden="true" />
+      {THEME_FALLING_PARTICLES[themeId] && (
+        <div className={`theme-fall theme-fall-${themeId}`} aria-hidden="true">
+          {Array.from({ length: 14 }, (_, index) => (
+            <span
+              key={index}
+              style={{
+                "--fall-left": `${(index * 37) % 100}%`,
+                "--fall-delay": `${-((index * 1.7) % 18)}s`,
+                "--fall-duration": `${14 + (index % 8)}s`
+              }}
+            >
+              {THEME_FALLING_PARTICLES[themeId]}
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="app-shell">
       <Header
         currentUser={currentUser}
         searchQuery={searchQuery}
         onSearchChange={(value) => {
           setSearchQuery(value);
-          if (activeTab === "profile" && value.trim()) {
-            setActiveTab("feed");
-          }
+          setCurrentPage(1);
+          if (value.trim() && routerLocation.pathname !== "/") handleTabChange("feed");
         }}
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={handleTabChange}
         onOpenOwnProfile={() => handleViewProfile("me")}
-        snowEnabled={snowEnabled}
-        onToggleSnow={() => setSnowEnabled(prev => !prev)}
         unreadNotifs={unreadNotifs}
         notifications={notifications}
         isNotifOpen={isNotifOpen}
@@ -244,6 +465,12 @@ function App() {
           setNotifications(prev => prev.map(item => ({ ...item, read: true })))
         }
         totalUnreadChat={totalUnreadChat}
+        themeId={themeId}
+        onChangeTheme={(nextTheme) => {
+          setThemeId(nextTheme);
+          const found = THEMES.find(t => t.id === nextTheme);
+          if (found) showToast(`Đã đổi giao diện: ${found.name}`);
+        }}
         onToggleChat={() => {
           setChatOpen(prev => {
             const next = !prev;
@@ -253,18 +480,22 @@ function App() {
             return next;
           });
         }}
+        onLogout={handleLogout}
       />
+
+      <Navigation />
 
       <div className="layout">
         <SidebarLeft
           currentUser={currentUser}
           activeTab={activeTab}
-          onTabChange={setActiveTab}
+          onTabChange={handleTabChange}
           onOpenOwnProfile={() => handleViewProfile("me")}
           selectedTag={selectedTag}
           onSelectTag={(tag) => {
             setSelectedTag(tag);
-            if (activeTab === "profile") setActiveTab("feed");
+            setCurrentPage(1);
+            if (routerLocation.pathname !== "/") handleTabChange("feed");
           }}
           postsCount={posts.length}
           savedCount={savedCount}
@@ -272,81 +503,42 @@ function App() {
         />
 
         <main className="main-feed">
-          {activeTab === "profile" ? (
-            <ProfilePage
-              key={viewedProfileKey}
-              currentUser={currentUser}
-              viewedProfileKey={viewedProfileKey}
-              posts={posts}
-              contacts={CONTACTS}
-              onUpdateProfile={handleUpdateProfile}
-              onCreatePost={handleCreatePost}
-              onLike={handleLike}
-              onAddComment={handleAddComment}
-              onToggleSave={handleToggleSave}
-              onShare={handleShare}
-              onDeletePost={handleDeletePost}
-              onViewProfile={handleViewProfile}
-              onOpenChat={handleSelectContact}
-              onBackToFeed={() => setActiveTab("feed")}
-            />
-          ) : (
-            <>
-              <section className="card stories-strip" aria-label="Bạn bè đang hoạt động">
-                <div className="stories-label">Hoạt động gần đây</div>
-                <div className="stories-row">
-                  {CONTACTS.map(contact => (
-                    <button
-                      key={contact.id}
-                      type="button"
-                      className="story-chip"
-                      onClick={() => handleSelectContact(contact.id)}
-                      title={`Nhắn tin với ${contact.name}`}
-                    >
-                      <span className={`story-dot ${contact.online ? "is-online" : ""}`}></span>
-                      <span>{contact.name}</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              <CreatePost
-                currentUser={currentUser}
-                onCreatePost={handleCreatePost}
-              />
-
-              <div className="toolbar">
-                <div className="toolbar-left">
-                  <select
-                    className="sort-select"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    aria-label="Sắp xếp bài viết"
-                  >
-                    <option value="newest">Mới nhất</option>
-                    <option value="likes">Nhiều lượt thích nhất</option>
-                  </select>
-                  {(selectedTag !== "Tất cả" || searchQuery || activeTab !== "feed") && (
-                    <button type="button" className="reset-filter-btn" onClick={handleResetFilters}>
-                      Xóa lọc ✕
-                    </button>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  className="toggle-feed-btn"
-                  onClick={() => setShowFeed(prev => !prev)}
-                >
-                  {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
-                </button>
-              </div>
-
-              {showFeed ? (
-                <NewsFeed
-                  posts={filteredPosts}
-                  totalPosts={posts.length}
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <HomePage
+                  activeTab={activeTab}
                   currentUser={currentUser}
+                  posts={posts}
+                  filteredPosts={filteredPosts}
+                  paginatedPosts={paginatedPosts}
+                  totalPages={totalPages}
+                  safeCurrentPage={safeCurrentPage}
+                  selectedTag={selectedTag}
+                  searchQuery={searchQuery}
+                  sortBy={sortBy}
+                  selectedLocation={selectedLocation}
+                  incomingLiveShareId={incomingLiveShareId}
+                  showMap={showMap}
+                  showFeed={showFeed}
+                  onCreatePost={handleCreatePost}
+                  onClearSelectedLocation={() => setSelectedLocation(null)}
+                  onOpenMap={handleOpenPostMap}
+                  onMapSelectionChange={setMapSelection}
+                  onUseLocation={handleUseMapLocation}
+                  onToggleMap={() => setShowMap(prev => !prev)}
+                  onToggleFeed={() => setShowFeed(prev => !prev)}
+                  onChangeSort={value => {
+                    setSortBy(value);
+                    setCurrentPage(1);
+                  }}
+                  onChangePage={setCurrentPage}
+                  onOpenChat={handleSelectContact}
+                  onShareQuote={quoteText => {
+                    handleCreatePost({ content: quoteText, tag: "Thảo luận", image: "" });
+                    handleTabChange("feed");
+                  }}
                   onLike={handleLike}
                   onAddComment={handleAddComment}
                   onToggleSave={handleToggleSave}
@@ -355,14 +547,76 @@ function App() {
                   onViewProfile={handleViewProfile}
                   onResetFilters={handleResetFilters}
                 />
-              ) : (
-                <div className="card empty-feed">
-                  <p>Bảng tin đang được ẩn. Nhấn <strong>Hiện bảng tin</strong> để xem lại các bài viết.</p>
-                </div>
-              )}
-            </>
-          )}
-
+              }
+            />
+            <Route
+              path="/create"
+              element={
+                <CreatePostPage
+                  currentUser={currentUser}
+                  selectedLocation={selectedLocation}
+                  onClearSelectedLocation={() => setSelectedLocation(null)}
+                  onOpenMap={handleOpenPostMap}
+                  onCreatePost={post => {
+                    handleCreatePost(post);
+                    navigate("/");
+                  }}
+                />
+              }
+            />
+            <Route
+              path="/map"
+              element={
+                <MapPage
+                  incomingLiveShareId={incomingLiveShareId}
+                  onLocationChange={setMapSelection}
+                  onUseLocation={handleUseMapLocation}
+                />
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProfilePage
+                  key={viewedProfileKey}
+                  currentUser={currentUser}
+                  viewedProfileKey={viewedProfileKey}
+                  posts={posts}
+                  contacts={CONTACTS}
+                  selectedLocation={selectedLocation}
+                  onClearSelectedLocation={() => setSelectedLocation(null)}
+                  onOpenMap={handleOpenPostMap}
+                  onUpdateProfile={handleUpdateProfile}
+                  onCreatePost={handleCreatePost}
+                  onLike={handleLike}
+                  onAddComment={handleAddComment}
+                  onToggleSave={handleToggleSave}
+                  onShare={handleShare}
+                  onDeletePost={handleDeletePost}
+                  onViewProfile={handleViewProfile}
+                  onOpenChat={handleSelectContact}
+                  onBackToFeed={() => handleTabChange("feed")}
+                />
+              }
+            />
+            <Route path="/about" element={<AboutPage />} />
+            <Route
+              path="/post/:postId"
+              element={
+                <PostDetailPage
+                  posts={posts}
+                  currentUser={currentUser}
+                  onLike={handleLike}
+                  onAddComment={handleAddComment}
+                  onToggleSave={handleToggleSave}
+                  onShare={handleShare}
+                  onDeletePost={handleDeletePost}
+                  onViewProfile={handleViewProfile}
+                />
+              }
+            />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
           <Footer />
         </main>
 
@@ -373,7 +627,8 @@ function App() {
           onSelectContact={handleSelectContact}
           onSelectTag={(tag) => {
             setSelectedTag(tag);
-            setActiveTab("feed");
+            setCurrentPage(1);
+            handleTabChange("feed");
           }}
         />
       </div>
@@ -395,6 +650,7 @@ function App() {
         </div>
       )}
     </div>
+    </>
   );
 }
 export default App;

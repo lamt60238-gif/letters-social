@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { THEMES } from "../data/themes";
+
 function Header({
   currentUser,
   searchQuery,
@@ -5,19 +8,22 @@ function Header({
   activeTab,
   onTabChange,
   onOpenOwnProfile,
-  snowEnabled,
-  onToggleSnow,
   unreadNotifs,
   notifications,
   isNotifOpen,
   onToggleNotif,
   onMarkAllNotifRead,
   totalUnreadChat,
-  onToggleChat
+  onToggleChat,
+  themeId,
+  onChangeTheme,
+  onLogout
 }) {
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [isThemeOpen, setIsThemeOpen] = useState(false);
+
   return (
     <header className="header">
-      <div className="holiday-ribbon" aria-hidden="true"></div>
       <div className="header-inner">
         <button
           type="button"
@@ -25,10 +31,10 @@ function Header({
           onClick={() => onTabChange("feed")}
           title="Về trang chủ bảng tin"
         >
-          <div className="brand-logo" aria-hidden="true">🎄</div>
+          <div className="brand-logo" aria-hidden="true">LS</div>
           <div className="brand-text">
             <h1>Letters Social</h1>
-            <p>Giáng sinh 2026 • Lớp Ứng dụng Web</p>
+            <p>Lớp Ứng dụng Web</p>
           </div>
         </button>
 
@@ -75,16 +81,6 @@ function Header({
             <span className="nav-label">Đã lưu</span>
           </button>
 
-          <button
-            type="button"
-            className={`nav-icon-btn ${snowEnabled ? "is-active" : ""}`}
-            onClick={onToggleSnow}
-            aria-pressed={snowEnabled}
-            title={snowEnabled ? "Tắt hiệu ứng tuyết rơi" : "Bật hiệu ứng tuyết rơi"}
-          >
-            <span aria-hidden="true">❄️</span>
-          </button>
-
           <div className="notif-wrapper">
             <button
               type="button"
@@ -126,6 +122,48 @@ function Header({
             )}
           </div>
 
+          <div className="theme-menu-wrapper">
+            <button
+              type="button"
+              className={`nav-icon-btn ${isThemeOpen ? "is-active" : ""}`}
+              onClick={() => setIsThemeOpen(prev => !prev)}
+              aria-expanded={isThemeOpen}
+              title="Đổi chủ đề giao diện"
+            >
+              <span aria-hidden="true">🎨</span>
+            </button>
+
+            {isThemeOpen && (
+              <div className="theme-dropdown" role="menu" aria-label="Chọn chủ đề giao diện">
+                <div className="notif-header">
+                  <strong>Chủ đề giao diện</strong>
+                </div>
+                <div className="theme-list">
+                  {THEMES.map(theme => (
+                    <button
+                      key={theme.id}
+                      type="button"
+                      role="menuitem"
+                      className={`theme-option ${themeId === theme.id ? "is-active" : ""}`}
+                      onClick={() => {
+                        onChangeTheme(theme.id);
+                        setIsThemeOpen(false);
+                      }}
+                    >
+                      <span
+                        className="theme-swatch"
+                        style={{ background: theme.swatch }}
+                        aria-hidden="true"
+                      />
+                      <span className="theme-name">{theme.name}</span>
+                      {themeId === theme.id && <span aria-hidden="true">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
             className="nav-icon-btn"
@@ -138,19 +176,51 @@ function Header({
             )}
           </button>
 
-          <button
-            type="button"
-            className={`nav-icon-btn nav-profile-btn ${activeTab === "profile" ? "is-active" : ""}`}
-            onClick={onOpenOwnProfile}
-            title="Trang cá nhân"
-          >
-            <img
-              src={currentUser.avatarUrl}
-              alt=""
-              className="nav-avatar-img"
-            />
-            <span className="nav-profile-text">Trang cá nhân</span>
-          </button>
+          <div className="account-menu-wrapper">
+            <button
+              type="button"
+              className={`account-menu-trigger ${isAccountOpen ? "is-active" : ""}`}
+              onClick={() => setIsAccountOpen(prev => !prev)}
+              aria-expanded={isAccountOpen}
+              aria-label="Mở menu tài khoản"
+              title="Tài khoản"
+            >
+              <img src={currentUser.avatarUrl} alt="" />
+              <span aria-hidden="true">⌄</span>
+            </button>
+
+            {isAccountOpen && (
+              <div className="account-menu" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="account-menu-profile"
+                  onClick={() => {
+                    setIsAccountOpen(false);
+                    onOpenOwnProfile();
+                  }}
+                >
+                  <img src={currentUser.avatarUrl} alt="" />
+                  <span>
+                    <strong>{currentUser.displayName}</strong>
+                    <small>Xem trang cá nhân</small>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="account-menu-logout"
+                  onClick={() => {
+                    setIsAccountOpen(false);
+                    onLogout();
+                  }}
+                >
+                  <span aria-hidden="true">↪</span>
+                  <strong>Đăng xuất</strong>
+                </button>
+              </div>
+            )}
+          </div>
         </nav>
       </div>
     </header>

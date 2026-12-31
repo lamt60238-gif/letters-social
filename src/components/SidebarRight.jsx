@@ -1,4 +1,5 @@
 import { getAvatarColor, getInitials } from "../utils/avatar";
+import ApiWidgets from "./ApiWidgets";
 
 function SidebarRight({ posts, contacts, unreadByContact, onSelectContact, onSelectTag }) {
   const tagCounts = posts.reduce((acc, post) => {
@@ -14,6 +15,7 @@ function SidebarRight({ posts, contacts, unreadByContact, onSelectContact, onSel
 
   return (
     <aside className="sidebar-right" aria-label="Xu hướng và bạn bè">
+      <ApiWidgets mode="compact" />
       <div className="card">
         <h4 className="card-title">Xu hướng lớp học</h4>
         <ul className="trending-list">

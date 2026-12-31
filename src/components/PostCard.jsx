@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { getAvatarColor, getInitials } from "../utils/avatar";
 import { readImageFile } from "../utils/media";
 
@@ -11,7 +12,8 @@ function PostCard({
   onToggleSave,
   onShare,
   onDeletePost,
-  onViewProfile
+  onViewProfile,
+  showDetailLink = true
 }) {
   console.log("Render PostCard:", post.id);
 
@@ -132,6 +134,17 @@ function PostCard({
       {/* Nội dung văn bản của bài viết. */}
       <p className="post-content">{post.content}</p>
 
+      {post.location && (
+        <a
+          className="post-location-link"
+          href={`https://www.google.com/maps?q=${post.location.lat},${post.location.lng}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          📍 {post.location.name || "Vị trí đính kèm"} · {post.location.lat}, {post.location.lng}
+        </a>
+      )}
+
       {/* Hiển thị ảnh đính kèm nếu bài viết có ảnh. */}
       {post.image && (
         <div className="post-image-wrap">
@@ -152,6 +165,13 @@ function PostCard({
 
       {/* Nhóm nút thao tác chính của bài viết. */}
       <div className="post-actions">
+        {showDetailLink && (
+          <Link className="action-btn post-detail-action" to={`/post/${post.id}`}>
+            <span aria-hidden="true">↗</span>
+            <span>Chi tiết</span>
+          </Link>
+        )}
+
         {/* Thích hoặc bỏ thích bài viết. */}
         <button
           type="button"

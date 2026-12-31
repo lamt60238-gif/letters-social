@@ -2,14 +2,17 @@ import { useState } from "react";
 import { CLASSMATE_PROFILES, COVER_THEMES } from "../data/profiles";
 import { getAvatarColor, getInitials } from "../utils/avatar";
 import { readImageFile } from "../utils/media";
-import CreatePost from "./CreatePost";
-import PostCard from "./PostCard";
+import CreatePost from "../components/CreatePost";
+import PostCard from "../components/PostCard";
 
 function ProfilePage({
   currentUser,
   viewedProfileKey,
   posts,
   contacts,
+  selectedLocation,
+  onClearSelectedLocation,
+  onOpenMap,
   onUpdateProfile,
   onCreatePost,
   onLike,
@@ -326,6 +329,9 @@ function ProfilePage({
             <CreatePost
               currentUser={currentUser}
               onCreatePost={onCreatePost}
+              selectedLocation={selectedLocation}
+              onClearSelectedLocation={onClearSelectedLocation}
+              onOpenMap={onOpenMap}
             />
           )}
           {displayedPosts.length === 0 ? (
